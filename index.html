@@ -208,9 +208,9 @@ const draw = () => {
   const W = s.clientWidth, H = s.clientHeight; if (!W || !H) return;
   const narrow = W < 520;
   const ins = ["Email", "Invoice PDF", "Web form"], outs = narrow ? ["CRM", "Books", "Chat"] : ["CRM updated", "Books entered", "Team notified"];
-  const bw = narrow ? 84 : 128, bh = 44, mx = narrow ? 12 : 28, hub = { x: W / 2, y: H / 2 - 14, r: Math.min(W, H) * (narrow ? .14 : .13) };
+  const tiny = W < 400, bw = tiny ? 74 : narrow ? 84 : 128, bh = 44, mx = narrow ? 12 : 28, hub = { x: W / 2, y: H / 2 - 14, r: Math.min(W, H) * (narrow ? .14 : .13) };
   const ys = ins.map((_, i) => H * (.22 + i * .26) - 14);
-  const box = (x, y, t, hot) => `<g><rect x="${x}" y="${y - bh / 2}" width="${bw}" height="${bh}" rx="10" fill="var(--bg)" stroke="${hot ? "var(--ink)" : "var(--rule)"}" stroke-width="${hot ? 1.5 : 1}"/><text x="${x + bw / 2}" y="${y + 5}" text-anchor="middle" font-size="${narrow ? 13 : 14}" font-weight="500" fill="var(--ink)">${t}</text></g>`;
+  const box = (x, y, t, hot) => `<g><rect x="${x}" y="${y - bh / 2}" width="${bw}" height="${bh}" rx="10" fill="var(--bg)" stroke="${hot ? "var(--ink)" : "var(--rule)"}" stroke-width="${hot ? 1.5 : 1}"/><text x="${x + bw / 2}" y="${y + 5}" text-anchor="middle" font-size="${tiny ? 12 : narrow ? 13 : 14}" font-weight="500" fill="var(--ink)">${t}</text></g>`;
   let paths = "", nodes = "", tokens = "";
   ins.forEach((t, i) => {
     const x1 = mx + bw, y1 = ys[i], x2 = hub.x - hub.r, d = `M${x1} ${y1} C${(x1 + x2) / 2} ${y1},${(x1 + x2) / 2} ${hub.y},${x2} ${hub.y}`;
@@ -229,7 +229,7 @@ const draw = () => {
     <circle cx="${hub.x}" cy="${hub.y}" r="${hub.r * .72}" fill="none" stroke="#ff4f00" stroke-width="3" stroke-dasharray="${hub.r * 3.2} ${hub.r * 1.3}"><animateTransform class="token" attributeName="transform" type="rotate" from="0 ${hub.x} ${hub.y}" to="360 ${hub.x} ${hub.y}" dur="9s" repeatCount="indefinite"/></circle>
     <text x="${hub.x}" y="${hub.y - 2}" text-anchor="middle" font-size="${narrow ? 14 : 17}" font-weight="700" fill="var(--bg)">AI loop</text>
     ${hub.r > 62 ? `<text x="${hub.x}" y="${hub.y + 16}" text-anchor="middle" font-size="12" fill="var(--bg)" opacity=".7">read · decide · file</text>` : ""}
-    <text x="${hub.x}" y="${hub.y + hub.r + 30}" text-anchor="middle" font-size="13" fill="var(--dim)">Asks a human when unsure</text>`;
+    ${tiny ? "" : `<text x="${hub.x}" y="${hub.y + hub.r + 30}" text-anchor="middle" font-size="13" fill="var(--dim)">Asks a human when unsure</text>`}`;
   s.innerHTML = `<g fill="none">${paths}</g>${hubG}${nodes}${tokens}`;
 };
 const ro = new ResizeObserver(draw); ro.observe(s);
