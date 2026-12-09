@@ -1,0 +1,85 @@
+// Loopwright waitlist: saves every sign-up as a row in this Google Sheet
+// and emails you (the owner of this sheet) for each new sign-up.
+// Setup: see ANLEITUNG.md in the same repository.
+
+const SHEET_NAME = 'Waitlist';
+const EMAIL_ME = true; // set to false if you don't want an email per sign-up
+const HEADERS = ['Joined', 'Name', 'Email', 'Team size', 'Tools', 'First task'];
+
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    let data = {};
+    try {
+      data = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    } catch (err) {
+      return reply({ ok: false, error: 'bad_request' });
+    }
+
+    // Hidden honeypot field: people leave it empty, bots fill it in.
+    if (clean(data.website, 200)) return reply({ ok: true, already: false });
+
+    const name = clean(data.name, 80);
+    const email = clean(data.email, 120).toLowerCase();
+    if (!name) return reply({ ok: false, error: 'name' });
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return reply({ ok: false, error: 'email' });
+
+    const sheet = getSheet();
+    const last = sheet.getLastRow();
+    if (last > 1) {
+      const emails = sheet.getRange(2, 3, last - 1, 1).getValues().map(function (r) { return String(r[0]).toLowerCase(); });
+      if (emails.indexOf(email) !== -1) return reply({ ok: true, already: true });
+    }
+
+    const team = clean(data.team, 20), tools = clean(data.tools, 120), task = clean(data.task, 500);
+    sheet.appendRow([new Date(), safe(name), safe(email), safe(team), safe(tools), safe(task)]);
+
+    if (EMAIL_ME) {
+      try {
+        MailApp.sendEmail({
+          to: Session.getEffectiveUser().getEmail(),
+          subject: 'New Loopwright waitlist sign-up: ' + name,
+          replyTo: email,
+          body: 'Name: ' + name + '\nEmail: ' + email + '\nTeam size: ' + (team || '-') +
+                '\nTools: ' + (tools || '-') + '\nFirst task: ' + (task || '-') +
+                '\n\nAll sign-ups: ' + SpreadsheetApp.getActiveSpreadsheet().getUrl()
+        });
+      } catch (err) {
+        console.warn('Notification email skipped: ' + err);
+      }
+    }
+    return reply({ ok: true, already: false });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// Open the web app URL in a browser to check it is running.
+function doGet() {
+  return reply({ ok: true, service: 'Loopwright waitlist' });
+}
+
+function getSheet() {
+  const book = SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = book.getSheetByName(SHEET_NAME) || book.insertSheet(SHEET_NAME);
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(HEADERS);
+    sheet.setFrozenRows(1);
+    sheet.getRange(1, 1, 1, HEADERS.length).setFontWeight('bold');
+  }
+  return sheet;
+}
+
+function clean(value, max) {
+  return String(value == null ? '' : value).trim().slice(0, max);
+}
+
+// Stops text like "=IMPORTXML(...)" from being run as a spreadsheet formula.
+function safe(text) {
+  return /^[=+\-@]/.test(text) ? "'" + text : text;
+}
+
+function reply(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}

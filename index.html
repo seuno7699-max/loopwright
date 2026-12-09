@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loopwright</title>
+<meta name="description" content="Loopwright designs, builds and looks after AI automations for small teams. Join the waitlist.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a confident pre-launch site for a small automation studio
+   IDEA a precision instrument / machine schematic: work enters, gets routed, comes out done
+   PICTURE large workflow diagram: inbox, invoice, form feed one AI station that routes to CRM, books, team chat; a token travels the route
+   COLOUR aluminium ground, black ink, one orange pointer for what matters
+   TYPE Geist 600 display + Geist text
+   LAYOUT laptop: title and form left third, diagram right two thirds; phone: title, diagram, form */
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--panel:light-dark(#f6f6f7,#1c1d20);--ink:light-dark(#0c0d0f,#eceef1);--dim:light-dark(#55585e,#9a9ea6);--rule:light-dark(#c9cbcf,#2c2e33);--or:#ff4f00;--or-ink:light-dark(#c23c00,#ff7a3d);--wire:light-dark(#9fa3aa,#4a4d54)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,ui-sans-serif,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.band{padding-block:clamp(36px,5vw,80px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{margin:0;letter-spacing:-.02em;line-height:1.05;text-wrap:balance;font-weight:600}
+h1{font-size:clamp(38px,5vw,60px)}
+h2{font-size:clamp(28px,3.4vw,42px)}
+h3{font-size:19px;line-height:1.25}
+p{margin:0}
+.lead{font-size:18px;color:var(--dim);max-width:34em}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--rule)}
+nav .wrap{display:flex;align-items:center;gap:24px;flex-wrap:wrap;padding:14px max(5vw,16px)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;text-decoration:none;letter-spacing:-.01em}
+.logo svg{width:28px;height:28px}
+nav .links{display:flex;gap:22px;margin-left:auto;flex-wrap:wrap}
+nav .links a{text-decoration:none;color:var(--dim);font-size:15px}
+nav .links a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border-radius:10px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font:600 16px Geist,sans-serif;cursor:pointer;text-decoration:none;white-space:nowrap;transition:transform .15s,background .15s}
+.btn:hover{background:var(--or);border-color:var(--or);color:#fff}
+.btn:active{transform:translateY(1px)}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.btn.sm{min-height:40px;font-size:15px;padding:0 16px}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero .copy{display:flex;flex-direction:column;gap:22px}
+.fig{position:relative;min-height:440px;background:var(--panel);border:1px solid var(--rule);border-radius:18px;overflow:hidden}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig .cap{position:absolute;left:16px;bottom:12px;font-size:13px;color:var(--dim)}
+form{display:grid;gap:12px;background:var(--panel);border:1px solid var(--rule);border-radius:16px;padding:20px}
+form .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+label{display:grid;gap:6px;font-size:14px;font-weight:500}
+input,select,textarea{font:16px Geist,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:9px;padding:11px 12px;min-height:46px;width:100%}
+textarea{min-height:72px;resize:vertical}
+.small{font-size:13px;color:var(--dim)}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+form{position:relative}
+.btn:disabled{cursor:default;opacity:.85}
+.msg{font-size:15px;padding:12px 14px;border-radius:10px;display:none}
+.msg.ok{display:block;background:color-mix(in srgb,var(--or) 12%,var(--panel));border:1px solid color-mix(in srgb,var(--or) 40%,transparent)}
+.msg.err{display:block;background:color-mix(in srgb,#d33 12%,var(--panel));border:1px solid color-mix(in srgb,#d33 40%,transparent)}
+.strip{border-block:1px solid var(--rule);background:var(--ink);color:var(--bg)}
+.strip .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:20px 40px}
+.strip b{display:block;font-size:clamp(26px,3vw,36px);letter-spacing:-.02em;color:var(--or)}
+.strip span{font-size:15px;opacity:.8}
+.sec-head{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,56px);align-items:end;margin-bottom:36px}
+.uses{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.use{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;padding:22px;background:var(--panel);border:1px solid var(--rule);border-radius:16px}
+.use svg{width:44px;height:44px}
+.use p{color:var(--dim);margin-top:6px}
+.use .flow{margin-top:12px;font-size:14px;color:var(--ink);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.use .flow i{font-style:normal;padding:3px 9px;border:1px solid var(--rule);border-radius:999px;background:var(--bg)}
+.use .flow em{font-style:normal;color:var(--or-ink)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:2px solid var(--ink)}
+.step{padding:22px 24px 4px 0;position:relative}
+.step::before{content:"";position:absolute;top:-8px;left:0;width:14px;height:14px;border-radius:50%;background:var(--bg);border:2px solid var(--ink)}
+.step:first-child::before{background:var(--or);border-color:var(--or)}
+.step .when{font-size:14px;color:var(--or-ink);font-weight:600;margin-bottom:8px}
+.step p{color:var(--dim);margin-top:8px}
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.plan{padding:24px;border:1px solid var(--rule);border-radius:16px;background:var(--panel);display:flex;flex-direction:column;gap:12px}
+.plan.hot{border:2px solid var(--or)}
+.plan .price{font-size:30px;font-weight:600;letter-spacing:-.02em;white-space:nowrap}
+.plan .price small{font-size:15px;color:var(--dim);font-weight:400}
+.plan ul{margin:0;padding-left:18px;color:var(--dim);display:grid;gap:6px}
+details{border-bottom:1px solid var(--rule);padding:16px 0}
+details summary{cursor:pointer;font-weight:600;font-size:18px;list-style:none;display:flex;justify-content:space-between;gap:16px}
+details summary::after{content:"+";color:var(--or-ink);font-size:22px;line-height:1}
+details[open] summary::after{content:"–"}
+details p{color:var(--dim);margin-top:10px;max-width:60em}
+.faq{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,56px)}
+.cta{background:var(--or);color:#fff}
+.cta .wrap{display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:space-between}
+.cta .btn{background:#0c0d0f;border-color:#0c0d0f;color:#fff}
+.cta .btn:hover{background:#fff;color:#0c0d0f;border-color:#fff}
+footer .wrap{display:flex;flex-wrap:wrap;gap:16px 40px;justify-content:space-between;color:var(--dim);font-size:14px}
+@media(max-width:900px){.hero,.sec-head,.faq{grid-template-columns:minmax(0,1fr)}.hero .fig{order:2}.hero .copy{display:contents}.hero h1{order:0}.hero .lead{order:1}.hero form{order:3}.plans{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.uses,.steps{grid-template-columns:minmax(0,1fr)}.steps{border-top:0;border-left:2px solid var(--ink);padding-left:20px}.step{padding:0 0 22px}.step::before{top:4px;left:-29px}form .row{grid-template-columns:minmax(0,1fr)}.fig{min-height:340px}nav .links{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.token{display:none}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="logo" href="#top" aria-label="Loopwright home"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="11" fill="none" stroke="currentColor" stroke-width="3.5"/><circle cx="27" cy="16" r="4.5" fill="#ff4f00"/></svg>Loopwright</a>
+  <div class="links"><a href="#what">What we automate</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a></div>
+  <a class="btn sm" href="#join">Join the waitlist</a>
+</div></nav>
+
+<header class="band" id="top"><div class="wrap hero">
+  <div class="copy">
+    <h1>Your busywork, rebuilt as loops that run themselves.</h1>
+    <p class="lead">Loopwright designs, builds and looks after AI automations for small teams. Tell us the task you repeat every week. We turn it into a workflow that reads, decides and files the work for you, and we keep it running.</p>
+    <form id="join" novalidate>
+      <div class="row">
+        <label for="wName">Name<input id="wName" name="name" autocomplete="name" required maxlength="80"></label>
+        <label for="wEmail">Work email<input id="wEmail" name="email" type="email" autocomplete="email" required maxlength="120"></label>
+      </div>
+      <div class="row">
+        <label for="wTeam">Team size<select id="wTeam" name="team"><option>Just me</option><option selected>2–10</option><option>11–50</option><option>51–200</option><option>200+</option></select></label>
+        <label for="wTool">Main tools<input id="wTool" name="tools" placeholder="e.g. Gmail, HubSpot, Notion" maxlength="120"></label>
+      </div>
+      <label for="wTask">Which task would you hand off first?<textarea id="wTask" name="task" maxlength="500" placeholder="e.g. Copying invoice details from email into our accounting tool"></textarea></label>
+      <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+      <button class="btn" type="submit" id="wGo">Join the waitlist</button>
+      <p class="msg" id="wMsg" role="status" aria-live="polite"></p>
+      <p class="small">First 50 teams get a free automation audit. No spam: one email when your spot opens.</p>
+    </form>
+  </div>
+  <div class="fig" id="fig" role="img" aria-label="Diagram: emails, invoices and form entries flow into a Loopwright AI step, which routes them to the CRM, the accounting tool and team chat."><svg id="flow"></svg><span class="cap">One loop: three inputs in, three jobs done.</span></div>
+</div></header>
+
+<section class="strip band" aria-label="What a loop does"><div class="wrap">
+  <div><b>Reads</b><span>emails, PDFs, forms and chats the way a person would</span></div>
+  <div><b>Decides</b><span>sorts, extracts and drafts with rules you approve</span></div>
+  <div><b>Files</b><span>writes into the tools you already use</span></div>
+  <div><b>Reports</b><span>tells you what it did, and asks when unsure</span></div>
+</div></section>
+
+<section class="band" id="what"><div class="wrap">
+  <div class="sec-head"><h2>What we automate</h2><p class="lead">The repetitive work between your inbox and your tools. A few of the loops we build most often:</p></div>
+  <div class="uses" id="uses"></div>
+</div></section>
+
+<section class="band" id="how" style="background:var(--panel);border-block:1px solid var(--rule)"><div class="wrap">
+  <div class="sec-head"><h2>How it works</h2><p class="lead">No software to learn. We do the building; you approve every step before it goes live.</p></div>
+  <div class="steps" id="steps"></div>
+</div></section>
+
+<section class="band" id="pricing"><div class="wrap">
+  <div class="sec-head"><h2>Simple pricing at launch</h2><p class="lead">Planned prices for our first customers. Waitlist members lock in the launch rate.</p></div>
+  <div class="plans" id="plans"></div>
+</div></section>
+
+<section class="band" id="faq"><div class="wrap faq">
+  <h2>Questions</h2>
+  <div id="faqs"></div>
+</div></section>
+
+<section class="band cta"><div class="wrap">
+  <h2>Hand off your first task.</h2>
+  <a class="btn" href="#join">Join the waitlist</a>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <a class="logo" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="11" fill="none" stroke="currentColor" stroke-width="3.5"/><circle cx="27" cy="16" r="4.5" fill="#ff4f00"/></svg>Loopwright</a>
+  <span>AI automation studio · launching 2027</span>
+  <span>© 2026 Loopwright</span>
+</div></footer>
+
+<script>
+{
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const ico = (p) => `<svg viewBox="0 0 44 44" aria-hidden="true"><rect x="1" y="1" width="42" height="42" rx="11" fill="none" stroke="currentColor" stroke-opacity=".25"/>${p}</svg>`;
+const USES = [
+  { t: "Inbox triage", d: "Every incoming email is read, labelled and answered in draft. Urgent ones land in your team chat.", f: ["Gmail", "AI sorts", "Drafts + Slack"], i: '<path d="M11 15h22v15H11z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 15l11 8 11-8" fill="none" stroke="#ff4f00" stroke-width="2"/>' },
+  { t: "Invoices to books", d: "Invoices arriving as PDFs are read, checked against the order and entered into your accounting tool.", f: ["PDF invoice", "AI extracts", "Xero / QuickBooks"], i: '<path d="M14 10h12l5 5v19H14z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M18 22h9M18 27h6" stroke="#ff4f00" stroke-width="2"/>' },
+  { t: "Lead follow-up", d: "New sign-ups and form leads are researched, scored and added to your CRM with a first reply ready to send.", f: ["Web form", "AI qualifies", "CRM + reply"], i: '<circle cx="22" cy="18" r="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 33c2-6 16-6 18 0" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="31" cy="13" r="3" fill="#ff4f00"/>' },
+  { t: "Weekly reports", d: "Numbers from your tools are pulled together every Monday and summarised in plain language for the team.", f: ["Your tools", "AI summarises", "Report in Slack"], i: '<path d="M12 32V20M20 32V14M28 32V22M36 32V11" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M12 20l8-6 8 8 8-11" fill="none" stroke="#ff4f00" stroke-width="2"/>' },
+];
+document.getElementById("uses").innerHTML = USES.map(u => `<article class="use">${ico(u.i)}<div><h3>${u.t}</h3><p>${u.d}</p><div class="flow">${u.f.map((x, k) => (k ? "<em>→</em>" : "") + `<i>${x}</i>`).join("")}</div></div></article>`).join("");
+
+const STEPS = [
+  { w: "Week 1", t: "Map", d: "A 30-minute call. We look at how the task is done today, where the data lives and what a good result looks like." },
+  { w: "Weeks 2–3", t: "Build", d: "We build the loop on your real tools, test it on past examples and show you every decision it makes." },
+  { w: "Ongoing", t: "Run", d: "It goes live with a human check where you want one. We monitor it, fix what breaks and tune it every month." },
+];
+document.getElementById("steps").innerHTML = STEPS.map(s => `<div class="step"><div class="when">${s.w}</div><h3>${s.t}</h3><p>${s.d}</p></div>`).join("");
+
+const PLANS = [
+  { n: "Starter", p: "$490", u: "/ month", d: "One loop, built and looked after.", l: ["1 automation", "Up to 2,000 runs a month", "Monthly tune-up", "Email support"] },
+  { n: "Team", p: "$1,290", u: "/ month", d: "For teams handing off several jobs.", l: ["Up to 4 automations", "Up to 15,000 runs a month", "Human-check steps", "Shared Slack channel"], hot: true },
+  { n: "Custom", p: "From $3k", u: "/ month", d: "Many loops across departments.", l: ["Unlimited automations", "Custom integrations", "Audit log and roles", "Named engineer"] },
+];
+document.getElementById("plans").innerHTML = PLANS.map(p => `<div class="plan${p.hot ? " hot" : ""}"><h3>${p.n}${p.hot ? ' <span class="small" style="color:var(--or-ink)">· most teams</span>' : ""}</h3><div class="price">${p.p} <small>${p.u}</small></div><p class="small">${p.d}</p><ul>${p.l.map(x => `<li>${x}</li>`).join("")}</ul><a class="btn sm" href="#join" style="margin-top:auto">Join the waitlist</a></div>`).join("");
+
+const FAQ = [
+  ["Do I need to be technical?", "No. You describe the task in plain words; we build and maintain the automation. You only approve how it behaves."],
+  ["Which tools do you connect to?", "Most tools with an API or email access: Gmail, Outlook, Slack, HubSpot, Salesforce, Notion, Airtable, Xero, QuickBooks, Shopify, Google Sheets and more. If yours isn't listed, tell us in the waitlist form."],
+  ["What happens when the AI is unsure?", "It stops and asks a person. You choose which steps always need a human check before anything is sent or saved."],
+  ["Where does my data go?", "Your data stays in your own tools. The loop only reads what the task needs, and we sign a data processing agreement with every customer."],
+  ["When do you launch?", "We're opening to the first waitlist teams in early 2027, in the order people joined."],
+];
+document.getElementById("faqs").innerHTML = FAQ.map((q, i) => `<details${i ? "" : " open"}><summary>${q[0]}</summary><p>${q[1]}</p></details>`).join("");
+
+// ---------- hero diagram ----------
+const s = document.getElementById("flow");
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const draw = () => {
+  const W = s.clientWidth, H = s.clientHeight; if (!W || !H) return;
+  const narrow = W < 520;
+  const ins = ["Email", "Invoice PDF", "Web form"], outs = narrow ? ["CRM", "Books", "Chat"] : ["CRM updated", "Books entered", "Team notified"];
+  const bw = narrow ? 84 : 128, bh = 44, mx = narrow ? 12 : 28, hub = { x: W / 2, y: H / 2 - 14, r: Math.min(W, H) * (narrow ? .14 : .13) };
+  const ys = ins.map((_, i) => H * (.22 + i * .26) - 14);
+  const box = (x, y, t, hot) => `<g><rect x="${x}" y="${y - bh / 2}" width="${bw}" height="${bh}" rx="10" fill="var(--bg)" stroke="${hot ? "var(--ink)" : "var(--rule)"}" stroke-width="${hot ? 1.5 : 1}"/><text x="${x + bw / 2}" y="${y + 5}" text-anchor="middle" font-size="${narrow ? 13 : 14}" font-weight="500" fill="var(--ink)">${t}</text></g>`;
+  let paths = "", nodes = "", tokens = "";
+  ins.forEach((t, i) => {
+    const x1 = mx + bw, y1 = ys[i], x2 = hub.x - hub.r, d = `M${x1} ${y1} C${(x1 + x2) / 2} ${y1},${(x1 + x2) / 2} ${hub.y},${x2} ${hub.y}`;
+    paths += `<path id="pi${i}" d="${d}" fill="none" stroke="var(--wire)" stroke-width="2"/>`;
+    nodes += box(mx, y1, t);
+    tokens += `<circle class="token" r="5" fill="#ff4f00"><animateMotion dur="2.4s" begin="${i * .8}s" repeatCount="indefinite"><mpath href="#pi${i}"/></animateMotion></circle>`;
+  });
+  outs.forEach((t, i) => {
+    const x1 = hub.x + hub.r, x2 = W - mx - bw, y2 = ys[i], d = `M${x1} ${hub.y} C${(x1 + x2) / 2} ${hub.y},${(x1 + x2) / 2} ${y2},${x2} ${y2}`;
+    paths += `<path id="po${i}" d="${d}" fill="none" stroke="var(--wire)" stroke-width="2"/>`;
+    nodes += box(W - mx - bw, y2, t, true);
+    tokens += `<circle class="token" r="5" fill="#ff4f00"><animateMotion dur="2.4s" begin="${1.2 + i * .8}s" repeatCount="indefinite"><mpath href="#po${i}"/></animateMotion></circle>`;
+  });
+  const hubG = `<circle cx="${hub.x}" cy="${hub.y + 6}" r="${hub.r}" fill="#000" opacity=".12"/>
+    <circle cx="${hub.x}" cy="${hub.y}" r="${hub.r}" fill="var(--ink)"/>
+    <circle cx="${hub.x}" cy="${hub.y}" r="${hub.r * .72}" fill="none" stroke="#ff4f00" stroke-width="3" stroke-dasharray="${hub.r * 3.2} ${hub.r * 1.3}"><animateTransform class="token" attributeName="transform" type="rotate" from="0 ${hub.x} ${hub.y}" to="360 ${hub.x} ${hub.y}" dur="9s" repeatCount="indefinite"/></circle>
+    <text x="${hub.x}" y="${hub.y - 2}" text-anchor="middle" font-size="${narrow ? 14 : 17}" font-weight="700" fill="var(--bg)">AI loop</text>
+    ${hub.r > 62 ? `<text x="${hub.x}" y="${hub.y + 16}" text-anchor="middle" font-size="12" fill="var(--bg)" opacity=".7">read · decide · file</text>` : ""}
+    <text x="${hub.x}" y="${hub.y + hub.r + 30}" text-anchor="middle" font-size="13" fill="var(--dim)">Asks a human when unsure</text>`;
+  s.innerHTML = `<g fill="none">${paths}</g>${hubG}${nodes}${tokens}`;
+};
+const ro = new ResizeObserver(draw); ro.observe(s);
+
+// ---------- waitlist (saved to a Google Sheet through a Google Apps Script web app) ----------
+const WAITLIST_URL = "";
+const form = document.getElementById("join"), msg = document.getElementById("wMsg"), go = document.getElementById("wGo");
+const say = (t, ok) => { msg.textContent = t; msg.className = "msg " + (ok ? "ok" : "err"); };
+const reset = () => { go.disabled = false; go.textContent = "Join the waitlist"; };
+form.addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const f = new FormData(form), val = k => String(f.get(k) || "").trim();
+  const name = val("name"), email = val("email");
+  if (!name) return say("Please add your name.", false);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return say("That email doesn't look right. Please check it.", false);
+  if (!WAITLIST_URL) return say("The waitlist opens in a few minutes. Please try again shortly.", false);
+  go.disabled = true; go.textContent = "Saving…";
+  const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 20000);
+  try {
+    const res = await fetch(WAITLIST_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ name, email, team: val("team"), tools: val("tools"), task: val("task"), website: val("website") }), signal: stop.signal });
+    const r = await res.json();
+    if (!r.ok) throw new Error(r.error || "failed");
+    form.querySelectorAll("input,select,textarea").forEach(x => x.disabled = true);
+    say(r.already ? `You're already on the list, ${name}. We'll email ${email} when your spot opens.` : `You're on the list, ${name}. We'll email ${email} when your spot opens.`, true);
+    go.textContent = "You're on the list ✓";
+  } catch (e) { say("Couldn't save just now. Please try again in a moment.", false); reset(); }
+  finally { clearTimeout(timer); }
+});
+}
+</script>
+</body>
+</html>
