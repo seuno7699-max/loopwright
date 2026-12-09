@@ -235,7 +235,7 @@ const draw = () => {
 const ro = new ResizeObserver(draw); ro.observe(s);
 
 // ---------- waitlist (saved to a Google Sheet through a Google Apps Script web app) ----------
-const WAITLIST_URL = "";
+const WAITLIST_URL = "https://script.google.com/macros/s/AKfycbwK9jhgXYJnWULGsqmciXjcSVJgnsN4Xo-BgXbh9iR5_XG2CAX4KynzKPBgGNyUk9ct7Q/exec";
 const form = document.getElementById("join"), msg = document.getElementById("wMsg"), go = document.getElementById("wGo");
 const say = (t, ok) => { msg.textContent = t; msg.className = "msg " + (ok ? "ok" : "err"); };
 const reset = () => { go.disabled = false; go.textContent = "Join the waitlist"; };

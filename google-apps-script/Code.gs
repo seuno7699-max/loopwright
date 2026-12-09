@@ -2,6 +2,8 @@
 // and emails you (the owner of this sheet) for each new sign-up.
 // Setup: see ANLEITUNG.md in the same repository.
 
+// ID of the Google Sheet (from its URL). Leave empty if this script was opened from the sheet via Extensions > Apps Script.
+const SHEET_ID = '';
 const SHEET_NAME = 'Waitlist';
 const EMAIL_ME = true; // set to false if you don't want an email per sign-up
 const HEADERS = ['Joined', 'Name', 'Email', 'Team size', 'Tools', 'First task'];
@@ -43,7 +45,7 @@ function doPost(e) {
           replyTo: email,
           body: 'Name: ' + name + '\nEmail: ' + email + '\nTeam size: ' + (team || '-') +
                 '\nTools: ' + (tools || '-') + '\nFirst task: ' + (task || '-') +
-                '\n\nAll sign-ups: ' + SpreadsheetApp.getActiveSpreadsheet().getUrl()
+                '\n\nAll sign-ups: ' + book_().getUrl()
         });
       } catch (err) {
         console.warn('Notification email skipped: ' + err);
@@ -60,8 +62,12 @@ function doGet() {
   return reply({ ok: true, service: 'Loopwright waitlist' });
 }
 
+function book_() {
+  return SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActiveSpreadsheet();
+}
+
 function getSheet() {
-  const book = SpreadsheetApp.getActiveSpreadsheet();
+  const book = book_();
   const sheet = book.getSheetByName(SHEET_NAME) || book.insertSheet(SHEET_NAME);
   if (sheet.getLastRow() === 0) {
     sheet.appendRow(HEADERS);
